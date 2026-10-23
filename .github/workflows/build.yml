@@ -1,0 +1,62 @@
+name: Build HomeKara APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      # Box tự kiểm tra cập nhật tại bản phát hành mới nhất của kho này.
+      HOMEKARA_UPDATE_URL: https://github.com/${{ github.repository }}/releases/latest/download/update.json
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Chạy test logic
+        run: chmod +x gradlew && ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Build APK
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Kiểm tra chữ ký cho Android 4.4
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner verify --verbose --min-sdk-version 19 "$APK" | tee verify.txt
+          grep -q "Verified using v1 scheme (JAR signing): true" verify.txt
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          CODE=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
+          mkdir -p out
+          cp "$APK" out/HomeKara.apk
+          cp "$APK" "out/HomeKara-$VERSION.apk"
+          cat > out/update.json <<JSON
+          {"versionCode": $CODE, "versionName": "$VERSION", "apkUrl": "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/HomeKara.apk", "notes": "HomeKara $VERSION"}
+          JSON
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HomeKara-apk
+          path: out/HomeKara*.apk
+
+      - name: Phát hành (khi đẩy tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/HomeKara.apk
+            out/update.json
