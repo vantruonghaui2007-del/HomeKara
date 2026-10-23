@@ -114,19 +114,21 @@ Biểu tượng micro màu vàng **HomeKara** sẽ có trong mục **Ứng dụn
 
    Đủ 4 dấu ✔ là box chạy được trọn vẹn. Có dấu ✘ thì xem Phần 5.
 2. **Tìm bài:** dùng bàn phím ảo, gõ tên bài không cần dấu (ví dụ `dem lanh`), rồi bấm **Tìm**. Bấm OK trên một bài để chọn **Thêm vào hàng chờ**, **Hát ngay**, **Ưu tiên** hoặc **Yêu thích**. Có thể cắm bàn phím USB để gõ nhanh hơn.
-3. **Phím remote khi đang hát:**
+3. **Bài hát phát ở đâu:** khi bạn thêm bài hoặc chọn **Hát ngay**, video phát trong **khung nhỏ ở góc phải** màn hình chính, nên bạn vẫn chọn thêm bài được. Muốn xem **toàn màn hình**, di chuyển tới khung video đó rồi bấm OK (hoặc nhấp chuột / chạm vào khung). Ở màn hình chính, CH+ / CH− vẫn đổi tone được.
+
+   **Phím remote ở màn hình hát toàn màn hình:**
 
    | Phím | Chức năng |
    |---|---|
-   | ▲ / ▼ (hoặc CH+ / CH−) | Tăng / giảm tone |
-   | OK | Tạm dừng / tiếp tục |
-   | ► | Bài kế (bấm 2 lần để xác nhận) |
-   | ◄ | Hiện thanh điều khiển |
+   | OK, ◄, ► (hoặc chạm vào màn hình) | Hiện thanh nút điều khiển: tone −/+, tạm dừng, bài kế, tắt lời, chọn thêm bài |
+   | ▲ / ▼ (hoặc CH+ / CH−) khi thanh nút đang ẩn | Tăng / giảm tone ngay |
    | 0 | Về tone gốc |
    | 5 | Tắt / bật lời ca sĩ |
    | Menu | Xem hàng chờ |
-   | Back | Về trang chính chọn thêm bài, nhạc vẫn chạy |
+   | Play/Pause, Next trên remote (nếu có) | Tạm dừng / bài kế |
+   | Back | Ẩn thanh nút; bấm lần nữa để về trang chính (nhạc vẫn chạy trong khung nhỏ) |
 
+   Thanh nút tự ẩn sau 8 giây khi đang hát.
    Nếu remote VNPT không có phím nào trong số này: vào **Cài đặt › Gán phím remote** để gán lại.
 4. **Chọn bài bằng điện thoại:** điện thoại bắt cùng Wi‑Fi với box, mở camera quét mã QR ở góc phải màn hình chính, hoặc gõ địa chỉ hiện dưới mã (ví dụ `192.168.1.25:8686`). Không cần cài app trên điện thoại.
 5. **Âm thanh và micro:** box không có cổng micro. Hãy nối loa/amply qua HDMI (TV) hoặc cổng AV, rồi cắm micro vào amply karaoke.

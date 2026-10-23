@@ -216,7 +216,48 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:padding="8dp">
+
+                    <!-- Khung video nhỏ: bài đang hát phát ở đây, bấm OK để xem toàn màn hình -->
+                    <FrameLayout
+                        android:id="@+id/miniFrame"
+                        android:layout_width="match_parent"
+                        android:layout_height="160dp"
+                        android:background="#FF000000">
+
+                        <SurfaceView
+                            android:id="@+id/miniSurface"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/miniPlaceholder"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@color/surface"
+                            android:gravity="center"
+                            android:padding="12dp"
+                            android:text="♪\nVideo bài hát sẽ phát ở đây"
+                            android:textColor="@color/muted"
+                            android:textSize="15sp" />
+
+                        <TextView
+                            android:id="@+id/miniHint"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom|right"
+                            android:layout_margin="6dp"
+                            android:background="#BF000000"
+                            android:paddingLeft="8dp"
+                            android:paddingRight="8dp"
+                            android:paddingTop="2dp"
+                            android:paddingBottom="2dp"
+                            android:text="OK: toàn màn hình"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="12sp"
+                            android:visibility="gone" />
+                    </FrameLayout>
 
                     <TextView
                         android:id="@+id/nowLabel"

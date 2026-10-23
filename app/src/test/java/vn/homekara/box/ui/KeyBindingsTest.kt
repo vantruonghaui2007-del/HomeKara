@@ -18,6 +18,12 @@ class KeyBindingsTest {
         assertEquals(PlayerAction.TONE_UP, k.actionFor(KeyEvent.KEYCODE_DPAD_UP, false))
         assertEquals(PlayerAction.NEXT_SONG, k.actionFor(KeyEvent.KEYCODE_MEDIA_NEXT, false))
     }
+    @Test fun okShowsControlsWhenHudHidden() {
+        val k = KeyBindings(MapStore())
+        assertEquals(PlayerAction.SHOW_HUD, k.actionFor(KeyEvent.KEYCODE_DPAD_CENTER, false))
+        assertEquals(PlayerAction.SHOW_HUD, k.actionFor(KeyEvent.KEYCODE_DPAD_RIGHT, false))
+        assertEquals(PlayerAction.TOGGLE_PAUSE, k.actionFor(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, false))
+    }
     @Test fun dpadFreeWhenHudVisible() = assertNull(KeyBindings(MapStore()).actionFor(KeyEvent.KEYCODE_DPAD_UP, true))
     @Test fun customBindingOverridesDefault() {
         val k = KeyBindings(MapStore()); k.bind(KeyEvent.KEYCODE_PROG_RED, PlayerAction.TONE_UP)

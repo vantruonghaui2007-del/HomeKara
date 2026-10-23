@@ -22,13 +22,18 @@
         android:largeHeap="true"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="true"
+        android:resizeableActivity="true"
         android:theme="@style/Theme.HomeKara">
+
+        <!-- Cho phép chiếm trọn màn hình dài (máy giả lập / điện thoại) -->
+        <meta-data android:name="android.max_aspect" android:value="3.0" />
 
         <activity
             android:name=".ui.HomeActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:screenOrientation="landscape"
+            android:screenOrientation="sensorLandscape"
+            android:resizeableActivity="true"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -41,17 +46,20 @@
             android:name=".ui.PlayerActivity"
             android:exported="false"
             android:launchMode="singleTask"
-            android:screenOrientation="landscape"
+            android:screenOrientation="sensorLandscape"
+            android:resizeableActivity="true"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout" />
 
         <activity
             android:name=".ui.SettingsActivity"
             android:exported="false"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="sensorLandscape"
+            android:resizeableActivity="true" />
 
         <activity
             android:name=".ui.KeyLearnActivity"
             android:exported="false"
-            android:screenOrientation="landscape" />
+            android:screenOrientation="sensorLandscape"
+            android:resizeableActivity="true" />
     </application>
 </manifest>

@@ -26,7 +26,7 @@ import vn.homekara.box.player.Tone
 import vn.homekara.box.remote.NetworkInfo
 import vn.homekara.box.update.UpdateChecker
 
-class SettingsActivity : Activity() {
+class SettingsActivity : TvActivity() {
 
     private val app get() = App.instance
     private lateinit var list: LinearLayout
@@ -191,7 +191,7 @@ class SettingsActivity : Activity() {
 }
 
 /** Màn hình gán phím: chọn hành động rồi bấm nút trên remote. */
-class KeyLearnActivity : Activity() {
+class KeyLearnActivity : TvActivity() {
     private var waitingFor: PlayerAction? = null
     private lateinit var status: TextView
     private lateinit var bindings: KeyBindings

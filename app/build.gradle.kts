@@ -21,11 +21,11 @@ android {
         applicationId = "vn.homekara.box"
         minSdk = 19            // Android 4.4.2 KitKat trên VNPT SmartBox 2
         targetSdk = 28         // giữ hành vi cũ: cài APK qua file://, HTTP trong LAN
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.0.2"
         multiDexEnabled = true
-        // S805 là ARMv7; giữ x86 để chạy được trên emulator.
-        ndk { abiFilters += listOf("armeabi-v7a", "x86") }
+        // S805 là ARMv7; các ABI còn lại để chạy được trên máy giả lập / điện thoại.
+        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Địa chỉ file JSON kiểm tra cập nhật (để trống = tắt). Xem docs/INSTALL.md.
         buildConfigField("String", "UPDATE_MANIFEST_URL", "\"${System.getenv("HOMEKARA_UPDATE_URL") ?: ""}\"")

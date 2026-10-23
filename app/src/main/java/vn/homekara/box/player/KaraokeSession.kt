@@ -65,13 +65,12 @@ class KaraokeSession(private val app: App) {
 
             override fun onPauseChanged(paused: Boolean) = changed()
         }
-        // Hàng chờ đang trống mà có người thêm bài (TV hoặc điện thoại) -> tự hát và mở màn hình hát.
+        // Hàng chờ đang trống mà có người thêm bài (TV hoặc điện thoại) -> tự hát.
+        // Không tự bật toàn màn hình: bài phát trong khung nhỏ ở màn hình chính,
+        // người dùng tự chọn khung đó khi muốn xem toàn màn hình.
         app.queue.addListener { snap ->
             if (snap.isNotEmpty()) post {
-                if (status == Status.IDLE && current == null) {
-                    playNext()
-                    openPlayerScreen()
-                }
+                if (status == Status.IDLE && current == null) playNext()
             }
             post { changed() }
         }

@@ -115,6 +115,23 @@
         android:textStyle="bold"
         android:visibility="gone" />
 
+    <!-- Nhắc cách gọi thanh điều khiển -->
+    <TextView
+        android:id="@+id/hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="28dp"
+        android:background="@drawable/bg_overlay_card"
+        android:paddingBottom="10dp"
+        android:paddingLeft="20dp"
+        android:paddingRight="20dp"
+        android:paddingTop="10dp"
+        android:text="Bấm OK (hoặc chạm vào màn hình) để hiện nút điều khiển  ·  ▲▼ đổi tone"
+        android:textColor="@color/text"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
     <!-- Thanh điều khiển -->
     <LinearLayout
         android:id="@+id/hud"
@@ -255,7 +272,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="▲/▼ Tăng/giảm tone   ·   OK Tạm dừng   ·   ► Bài kế   ·   ◄ Hiện thanh này   ·   0 Về tone gốc   ·   5 Tắt lời   ·   Menu Hàng chờ   ·   Back Về trang chính"
+            android:text="▲/▼ khi thanh ẩn: đổi tone   ·   OK / chạm màn hình: hiện thanh này   ·   0 Về tone gốc   ·   5 Tắt lời   ·   Menu Hàng chờ   ·   Back: ẩn thanh / về trang chính (nhạc vẫn chạy)"
             android:textColor="@color/muted"
             android:textSize="13sp" />
     </LinearLayout>

@@ -1,6 +1,5 @@
 package vn.homekara.box.ui
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
@@ -17,7 +16,7 @@ import vn.homekara.box.queue.QueueItem
 import vn.homekara.box.remote.NetworkInfo
 import vn.homekara.box.remote.QrCode
 
-class PlayerActivity : Activity() {
+class PlayerActivity : TvActivity() {
 
     private val app get() = App.instance
     private val session get() = app.session
@@ -34,7 +33,9 @@ class PlayerActivity : Activity() {
 
     private var skipArmedAt = 0L
 
-    private val hideHud = Runnable { if (!session.player.isPaused && session.current != null) hud.visibility = View.GONE }
+    private lateinit var hint: TextView
+    private val hideHint = Runnable { hint.visibility = View.GONE }
+    private val hideHud = Runnable { if (!session.player.isPaused && session.current != null) hideHudNow() }
     private val hideToneBig = Runnable { toneBig.visibility = View.GONE }
     private val hideCenter = Runnable { refreshCenter() }
     private val hideError = Runnable { errorBanner.visibility = View.GONE }
@@ -65,6 +66,11 @@ class PlayerActivity : Activity() {
         centerNotice = findViewById(R.id.centerNotice)
         errorBanner = findViewById(R.id.errorBanner)
         upNext = findViewById(R.id.upNext)
+        hint = findViewById(R.id.hint)
+
+        // Chạm / nhấp chuột vào màn hình (máy giả lập, điện thoại): bật/tắt thanh điều khiển.
+        surface.setOnClickListener { if (hud.visibility == View.VISIBLE) hideHudNow() else showHud(focus = R.id.btnPause) }
+        hud.isClickable = true
 
         click(R.id.btnToneDown) { session.perform(PlayerAction.TONE_DOWN) }
         click(R.id.btnToneUp) { session.perform(PlayerAction.TONE_UP) }
@@ -74,8 +80,6 @@ class PlayerActivity : Activity() {
         click(R.id.btnVocal) { session.perform(PlayerAction.TOGGLE_VOCAL_CUT) }
         click(R.id.btnMore) { goHome() }
         click(R.id.btnIdleHome) { goHome() }
-
-        session.player.attach(surface)
     }
 
     private fun click(id: Int, f: () -> Unit) = findViewById<View>(id).setOnClickListener { f(); pokeHud() }
@@ -83,6 +87,7 @@ class PlayerActivity : Activity() {
     override fun onResume() {
         super.onResume()
         session.addListener(listener)
+        session.player.attach(surface)
         if (session.current == null && app.queue.size > 0) session.playNext()
         render()
         showTone(session.player.semitones, big = false)
@@ -94,6 +99,7 @@ class PlayerActivity : Activity() {
         super.onPause()
         session.removeListener(listener)
         surface.removeCallbacks(ticker)
+        session.player.exo.clearVideoSurfaceView(surface)
     }
 
     override fun onDestroy() {
@@ -203,7 +209,17 @@ class PlayerActivity : Activity() {
 
     private fun pokeHud() {
         hud.removeCallbacks(hideHud)
-        hud.postDelayed(hideHud, 5000)
+        hud.postDelayed(hideHud, 8000)
+        hint.visibility = View.GONE
+    }
+
+    private fun hideHudNow() {
+        hud.removeCallbacks(hideHud)
+        hud.visibility = View.GONE
+        // Nhắc cách gọi lại thanh điều khiển
+        hint.visibility = View.VISIBLE
+        hint.removeCallbacks(hideHint)
+        hint.postDelayed(hideHint, 4000)
     }
 
     private fun isInHud(v: View): Boolean {
@@ -275,7 +291,7 @@ class PlayerActivity : Activity() {
 
     override fun onBackPressed() {
         if (hud.visibility == View.VISIBLE && session.current != null && !session.player.isPaused) {
-            hud.visibility = View.GONE
+            hideHudNow()
             return
         }
         goHome()

@@ -1,10 +1,10 @@
 package vn.homekara.box.ui
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.SurfaceView
 import android.view.View
 import android.widget.AbsListView
 import android.widget.GridLayout
@@ -26,7 +26,7 @@ import vn.homekara.box.remote.QrCode
 import vn.homekara.box.update.UpdateChecker
 import vn.homekara.box.youtube.SearchPage
 
-class HomeActivity : Activity() {
+class HomeActivity : TvActivity() {
 
     private enum class Tab(val label: String) { SEARCH("Tìm kiếm"), FAV("Yêu thích"), RECENT("Hát gần đây"), TOP("Hát nhiều nhất") }
 
@@ -39,6 +39,7 @@ class HomeActivity : Activity() {
     private lateinit var resultsStatus: TextView
     private lateinit var heading: TextView
     private lateinit var subheading: TextView
+    private lateinit var miniSurface: SurfaceView
 
     private val tabViews = HashMap<Tab, TextView>()
     private val filterViews = HashMap<SearchFilter, TextView>()
@@ -91,10 +92,15 @@ class HomeActivity : Activity() {
         findViewById<View>(R.id.shuffleBtn).setOnClickListener {
             app.queue.shuffle(); toaster.show("Đã trộn hàng chờ")
         }
+        miniSurface = findViewById(R.id.miniSurface)
         findViewById<View>(R.id.nowPlaying).setOnClickListener {
-            // Đang hát, hoặc còn bài trong hàng chờ (ví dụ sau khi mất điện): mở màn hình hát.
-            if (app.session.current != null || app.queue.size > 0) startActivity(Intent(this, PlayerActivity::class.java))
-            else toaster.show("Chưa có bài nào — chọn một bài trước nhé")
+            when {
+                // Đang hát: mở toàn màn hình (chỉ khi người dùng chọn).
+                app.session.current != null -> startActivity(Intent(this, PlayerActivity::class.java))
+                // Còn bài trong hàng chờ (ví dụ sau khi mất điện): hát tiếp ngay trong khung nhỏ.
+                app.queue.size > 0 -> { app.session.playNext(); toaster.show("Đang phát tiếp hàng chờ") }
+                else -> toaster.show("Chưa có bài nào — chọn một bài trước nhé")
+            }
         }
 
         updateSearchText()
@@ -107,6 +113,7 @@ class HomeActivity : Activity() {
         super.onResume()
         app.queue.addListener(queueListener)
         app.session.addListener(sessionListener)
+        app.session.player.attach(miniSurface)
         showQueue(app.queue.snapshot())
         showNowPlaying()
         showNetwork()
@@ -118,6 +125,7 @@ class HomeActivity : Activity() {
         super.onPause()
         app.queue.removeListener(queueListener)
         app.session.removeListener(sessionListener)
+        app.session.player.exo.clearVideoSurfaceView(miniSurface)
     }
 
     // ---------- Thanh trên ----------
@@ -341,7 +349,7 @@ class HomeActivity : Activity() {
                     AddResult.DUPLICATE -> toaster.show("Bài đã có trong danh sách")
                     AddResult.ADDED -> toaster.show("Đã thêm vào hàng chờ (vị trí ${app.queue.size})")
                 }
-                1 -> { app.session.playNow(item); startActivity(Intent(this, PlayerActivity::class.java)) }
+                1 -> { app.session.playNow(item); toaster.show("Đang phát — chọn khung video để xem toàn màn hình", 3500) }
                 2 -> { app.queue.addNext(item); toaster.show("Đã ưu tiên lên đầu hàng chờ") }
                 3 -> {
                     app.store.setFavorite(song, !fav)
@@ -356,7 +364,7 @@ class HomeActivity : Activity() {
     private fun openQueueMenu(item: QueueItem) {
         choose(item.song.title, listOf("Hát ngay", "Đưa lên", "Đưa xuống", "Xoá khỏi hàng chờ")) { which ->
             when (which) {
-                0 -> { app.queue.remove(item.song.videoId); app.session.playNow(item); startActivity(Intent(this, PlayerActivity::class.java)) }
+                0 -> { app.queue.remove(item.song.videoId); app.session.playNow(item); toaster.show("Đang phát — chọn khung video để xem toàn màn hình", 3500) }
                 1 -> app.queue.moveUp(item.song.videoId)
                 2 -> app.queue.moveDown(item.song.videoId)
                 3 -> app.queue.remove(item.song.videoId)
@@ -372,16 +380,28 @@ class HomeActivity : Activity() {
 
     private fun showNowPlaying() {
         val np = app.session.nowPlaying()
+        val status = app.session.status
         val label = findViewById<TextView>(R.id.nowLabel)
         val title = findViewById<TextView>(R.id.nowTitle)
         val sub = findViewById<TextView>(R.id.nowSub)
+        val placeholder = findViewById<TextView>(R.id.miniPlaceholder)
+        val hint = findViewById<View>(R.id.miniHint)
         if (np == null) {
+            miniSurface.visibility = View.GONE
+            placeholder.visibility = View.VISIBLE
+            placeholder.text = "♪\nVideo bài hát sẽ phát ở đây"
+            hint.visibility = View.GONE
             label.text = "CHƯA HÁT"
             val waiting = app.queue.size
             title.text = if (waiting > 0) "Bấm vào đây để hát $waiting bài trong hàng chờ" else "Chọn một bài để bắt đầu"
             sub.text = ""
         } else {
-            label.text = if (np.paused) "❚❚ TẠM DỪNG" else "● ĐANG HÁT — bấm để mở"
+            miniSurface.visibility = View.VISIBLE
+            val preparing = status == KaraokeSession.Status.PREPARING
+            placeholder.visibility = if (preparing) View.VISIBLE else View.GONE
+            placeholder.text = "Đang tải bài…"
+            hint.visibility = if (preparing) View.GONE else View.VISIBLE
+            label.text = if (np.paused) "❚❚ TẠM DỪNG" else "● ĐANG HÁT"
             title.text = np.song.title
             sub.text = "Tone ${Tone.label(np.semitones)} · Chọn bởi: ${np.addedBy}"
         }
@@ -398,6 +418,22 @@ class HomeActivity : Activity() {
             }
             if (event.keyCode == KeyEvent.KEYCODE_DEL) { backspace(); return true }
             if (event.keyCode == KeyEvent.KEYCODE_SEARCH) { submit(); return true }
+        }
+        // Đang hát trong khung nhỏ: phím media / CH+ CH- vẫn điều khiển được.
+        if (event.action == KeyEvent.ACTION_DOWN && app.session.current != null) {
+            val action = when (event.keyCode) {
+                KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_PAGE_UP -> PlayerAction.TONE_UP
+                KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_PAGE_DOWN -> PlayerAction.TONE_DOWN
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> PlayerAction.TOGGLE_PAUSE
+                KeyEvent.KEYCODE_MEDIA_NEXT -> PlayerAction.NEXT_SONG
+                else -> null
+            }
+            if (action != null) {
+                app.session.perform(action)
+                if (action == PlayerAction.TONE_UP || action == PlayerAction.TONE_DOWN)
+                    toaster.show("Tone ${Tone.label(app.session.player.semitones)}")
+                return true
+            }
         }
         if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_MENU && grid.hasFocus()) {
             val pos = grid.selectedItemPosition
