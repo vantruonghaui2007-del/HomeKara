@@ -7,7 +7,6 @@ import android.util.Log
 import android.view.SurfaceView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
-import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
@@ -48,12 +47,13 @@ class KaraokePlayer(
     private val main = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor()
     val vocalCut = VocalCutAudioProcessor()
+    private val toneProcessor = SoundTouchAudioProcessor()
 
     private val renderers = object : DefaultRenderersFactory(context) {
         override fun buildAudioSink(
             context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean,
         ): AudioSink = DefaultAudioSink.Builder(context)
-            .setAudioProcessors(arrayOf(vocalCut))
+            .setAudioProcessors(arrayOf(vocalCut, toneProcessor))
             .build()
     }.setEnableDecoderFallback(true)
 
@@ -79,7 +79,7 @@ class KaraokePlayer(
     var semitones: Int = 0
         set(value) {
             field = Tone.clamp(value)
-            exo.playbackParameters = PlaybackParameters(1f, Tone.pitchFactor(field))
+            toneProcessor.semitones = field
         }
 
     private var requestId = 0
@@ -162,7 +162,7 @@ class KaraokePlayer(
             is PlayableStreams.Progressive -> progressive(streams.url)
         }
         exo.setMediaSource(source, positionMs)
-        exo.playbackParameters = PlaybackParameters(1f, Tone.pitchFactor(semitones))
+        toneProcessor.semitones = semitones
         exo.prepare()
         exo.playWhenReady = true
     }

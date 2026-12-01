@@ -20,7 +20,7 @@
 | Hạng mục | Lựa chọn |
 |---|---|
 | Ngôn ngữ / nền tảng | Kotlin, `minSdk 19`, `targetSdk 28`, multidex, desugaring `desugar_jdk_libs_nio` |
-| Trình phát | Media3 ExoPlayer **1.4.1**, bản cuối còn hỗ trợ API 19; đổi tone bằng `PlaybackParameters.pitch` (Sonic) |
+| Trình phát | Media3 ExoPlayer **1.4.1**, giữ API 19; đổi tone bằng SoundTouch 2.4.0 C++/JNI, float stereo, tempo 1× |
 | Định dạng video | Chỉ H.264 (avc1), tối đa 720p mặc định, tiếng AAC |
 | Tải video | Theo cách của NewPipe: POST `x\0`, `&range=`, `&rn=` (`player/YoutubeRequests.kt`) |
 | TLS trên Android 4.4 | Conscrypt 2.5.2 cộng chứng chỉ gốc đóng gói trong `res/raw/ca_*.pem` |
