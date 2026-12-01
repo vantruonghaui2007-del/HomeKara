@@ -27,6 +27,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+          log-accepted-android-sdk-licenses: 'false'
 
       - name: Install native toolchain (Android 4.4 compatible)
         run: sdkmanager "ndk;25.2.9519653" "cmake;3.22.1"
