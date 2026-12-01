@@ -8,7 +8,7 @@ object Tone {
 
     fun clamp(semitones: Int): Int = semitones.coerceIn(MIN, MAX)
 
-    /** Hệ số cao độ cho ExoPlayer: 2^(n/12). */
+    /** Hệ số cao độ theo bán cung: 2^(n/12). */
     fun pitchFactor(semitones: Int): Float = 2.0.pow(semitones / 12.0).toFloat()
 
     /** "+2", "0", "−3" (dấu trừ Unicode cho dễ đọc trên TV). */
@@ -18,4 +18,3 @@ object Tone {
         else -> "0"
     }
 }
-

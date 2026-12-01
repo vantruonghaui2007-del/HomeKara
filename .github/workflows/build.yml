@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
       # Box tự kiểm tra cập nhật tại bản phát hành mới nhất của kho này.
@@ -25,6 +25,8 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
+
+      - uses: android-actions/setup-android@v3
 
       - name: Install native toolchain (Android 4.4 compatible)
         run: sdkmanager "ndk;25.2.9519653" "cmake;3.22.1"
@@ -66,4 +68,3 @@ jobs:
           files: |
             out/HomeKara.apk
             out/update.json
-

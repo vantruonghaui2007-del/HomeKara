@@ -47,4 +47,3 @@ resolver-server/                        máy chủ yt-dlp dự phòng
 ## Lưu ý
 
 Phát video YouTube bằng trình phát riêng trái với Điều khoản dịch vụ của YouTube. Chỉ dùng cá nhân trong gia đình.
-
