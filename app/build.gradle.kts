@@ -16,16 +16,21 @@ fun signingValue(key: String, env: String): String? =
 android {
     namespace = "vn.homekara.box"
     compileSdk = 34
+    // NDK r25 still supports API 19; newer NDKs require Android 5+.
+    ndkVersion = "25.2.9519653"
 
     defaultConfig {
         applicationId = "vn.homekara.box"
         minSdk = 19            // Android 4.4.2 KitKat trên VNPT SmartBox 2
         targetSdk = 28         // giữ hành vi cũ: cài APK qua file://, HTTP trong LAN
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
         multiDexEnabled = true
         // S805 là ARMv7; các ABI còn lại để chạy được trên máy giả lập / điện thoại.
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64") }
+        externalNativeBuild {
+            cmake { arguments += "-DANDROID_STL=c++_shared" }
+        }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Địa chỉ file JSON kiểm tra cập nhật (để trống = tắt). Xem docs/INSTALL.md.
         buildConfigField("String", "UPDATE_MANIFEST_URL", "\"${System.getenv("HOMEKARA_UPDATE_URL") ?: ""}\"")
@@ -65,6 +70,13 @@ android {
 
     buildFeatures { buildConfig = true }
 
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
     packaging {
         resources.excludes += listOf("META-INF/*.kotlin_module", "META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*")
     }
@@ -97,3 +109,4 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20231013")
 }
+

@@ -2,7 +2,7 @@ name: Build HomeKara APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, 'codex/**' ]
     tags: [ 'v*' ]
   workflow_dispatch:
 
@@ -25,6 +25,12 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install native toolchain (Android 4.4 compatible)
+        run: sdkmanager "ndk;25.2.9519653" "cmake;3.22.1"
+
+      - name: Native audio regression tests
+        run: python3 tools/test-tone.py
 
       - name: Chạy test logic
         run: chmod +x gradlew && ./gradlew --no-daemon testDebugUnitTest
@@ -60,3 +66,4 @@ jobs:
           files: |
             out/HomeKara.apk
             out/update.json
+

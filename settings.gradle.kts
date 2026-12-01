@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "HomeKara"
 include(":app")
+
